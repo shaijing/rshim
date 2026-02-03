@@ -1,0 +1,39 @@
+[package]
+name = "rshim"
+version = "0.1.0"
+edition = "2024"
+authors = ["Ling Yu <lingyu.lynn@outlook.com>"]
+description = "A high-performance Windows executable shim written in Rust using windows-sys."
+license = "Apache-2.0 OR MIT"
+repository = "https://github.com/shaijing/shim"
+readme = "README.md"
+keywords = ["windows", "shim", "cli"]
+categories = ["os::windows-apis", "command-line-utilities"]
+
+[dependencies]
+# Using specific features to keep the dependency tree lean
+windows-sys = { version = "0.61.2", features = [
+    "Win32_Foundation",
+    "Win32_System_JobObjects",
+    "Win32_System_Console",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Threading",
+    "Win32_System_Registry",
+    "Win32_System_Environment",
+    "Win32_Storage_FileSystem",
+    "Win32_UI_Shell",               # Added for ShellExecuteExW and SHGetFileInfoW
+    "Win32_UI_Shell_Common",
+    "Win32_UI_WindowsAndMessaging",
+    "Win32_Security",
+] }
+
+[profile.release]
+opt-level = "z"   # Optimize for size
+lto = true        # Enable Link Time Optimization
+codegen-units = 1 # Maximize LTO impact
+panic = "abort"   # Reduce binary size by removing stack unwinding
+strip = true      # Automatically strip symbols (standard in newer Rust)
+
+# Optional: Further reduce size by disabling the inclusion of 
+# C library code if you are feeling adventurous, but for a 
+# windows-sys project, the above is usually the sweet spot.
